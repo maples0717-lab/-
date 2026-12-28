@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>吉他調音器 - 全弦即時歸零版</title>
+  <title>吉他調音器 - 穩定除錯版</title>
   <style>
     :root {
       --bg: #0f172a;
@@ -38,12 +38,11 @@
     .app {
       width: 100%;
       max-width: 440px;
-      background: rgba(30, 41, 59, 0.92);
+      background: rgba(30, 41, 59, 0.94);
       border: 1px solid var(--card-border);
       border-radius: 24px;
       padding: 24px 20px;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
-      backdrop-filter: blur(12px);
     }
 
     .header {
@@ -56,7 +55,6 @@
     .title h1 {
       font-size: 1.35rem;
       font-weight: 700;
-      letter-spacing: 0.5px;
     }
 
     .title p {
@@ -94,16 +92,17 @@
       box-shadow: 0 0 8px var(--good);
     }
 
-    .error-box {
+    .msg-box {
       display: none;
-      margin-bottom: 16px;
-      padding: 12px 14px;
+      margin-bottom: 14px;
+      padding: 10px 12px;
       border-radius: 12px;
-      background: rgba(245, 158, 11, 0.12);
-      border: 1px solid rgba(245, 158, 11, 0.45);
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.5);
       color: #fde68a;
-      font-size: 0.84rem;
-      line-height: 1.5;
+      font-size: 0.82rem;
+      line-height: 1.45;
+      word-break: break-word;
     }
 
     .volume-box {
@@ -167,7 +166,6 @@
       height: 22px;
       border-radius: 2px;
       background: var(--good);
-      box-shadow: 0 0 10px rgba(34, 197, 94, 0.6);
       z-index: 2;
     }
 
@@ -182,24 +180,12 @@
       transform-origin: bottom center;
       transform: translateX(-50%) rotate(0deg);
       transition: transform 0.06s ease-out, background-color 0.12s ease;
-      box-shadow: 0 0 12px rgba(56, 189, 248, 0.45);
       z-index: 3;
     }
 
-    .needle.good {
-      background: var(--good);
-      box-shadow: 0 0 14px rgba(34, 197, 94, 0.75);
-    }
-
-    .needle.close {
-      background: var(--warn);
-      box-shadow: 0 0 12px rgba(245, 158, 11, 0.6);
-    }
-
-    .needle.far {
-      background: var(--bad);
-      box-shadow: 0 0 12px rgba(239, 68, 68, 0.5);
-    }
+    .needle.good { background: var(--good); }
+    .needle.close { background: var(--warn); }
+    .needle.far { background: var(--bad); }
 
     .pivot {
       position: absolute;
@@ -225,22 +211,17 @@
 
     .readout {
       text-align: center;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
 
     .note-display {
       font-size: 4.2rem;
       font-weight: 800;
       line-height: 1;
-      letter-spacing: -1px;
       color: var(--text);
-      transition: color 0.12s ease;
     }
 
-    .note-display.good {
-      color: var(--good);
-      text-shadow: 0 0 24px rgba(34, 197, 94, 0.35);
-    }
+    .note-display.good { color: var(--good); }
 
     .meta-row {
       display: flex;
@@ -266,7 +247,7 @@
 
     .btn-primary {
       width: 100%;
-      padding: 14px;
+      padding: 15px;
       border: none;
       border-radius: 14px;
       font-size: 1rem;
@@ -274,475 +255,4 @@
       color: #0f172a;
       background: linear-gradient(135deg, #38bdf8, #818cf8);
       cursor: pointer;
-      transition: transform 0.1s ease, opacity 0.15s ease;
-      margin-bottom: 20px;
-    }
-
-    .btn-primary:active {
-      transform: scale(0.98);
-    }
-
-    .btn-primary.stop {
-      background: #334155;
-      color: var(--text);
-      border: 1px solid #475569;
-    }
-
-    .strings-title {
-      font-size: 0.8rem;
-      color: var(--muted);
-      margin-bottom: 10px;
-      display: flex;
-      justify-content: space-between;
-    }
-
-    .strings-grid {
-      display: grid;
-      grid-template-columns: repeat(6, 1fr);
-      gap: 8px;
-    }
-
-    .string-btn {
-      background: rgba(15, 23, 42, 0.75);
-      border: 1px solid var(--card-border);
-      border-radius: 12px;
-      padding: 10px 4px;
-      color: var(--text);
-      cursor: pointer;
-      text-align: center;
-      transition: all 0.12s ease;
-    }
-
-    .string-btn:hover {
-      border-color: var(--accent);
-    }
-
-    .string-btn.active {
-      background: rgba(56, 189, 248, 0.18);
-      border-color: var(--accent);
-      box-shadow: 0 0 12px rgba(56, 189, 248, 0.3);
-    }
-
-    .string-btn.matched {
-      border-color: var(--good);
-      background: rgba(34, 197, 94, 0.18);
-    }
-
-    .string-num {
-      font-size: 0.7rem;
-      color: var(--muted);
-      display: block;
-    }
-
-    .string-note {
-      font-size: 1.05rem;
-      font-weight: 700;
-      display: block;
-      margin-top: 2px;
-    }
-
-    .string-hz {
-      font-size: 0.65rem;
-      color: var(--muted);
-      display: block;
-      margin-top: 2px;
-    }
-  </style>
-</head>
-<body>
-  <div class="app">
-    <div class="header">
-      <div class="title">
-        <h1>吉他調音器</h1>
-        <p>全弦即時歸零版 (E2 A2 D3 G3 B3 E4)</p>
-      </div>
-      <div class="status-pill" id="statusPill">
-        <span class="status-dot"></span>
-        <span id="statusText">待機中</span>
-      </div>
-    </div>
-
-    <div class="error-box" id="errorBox"></div>
-
-    <div class="volume-box">
-      <div class="volume-label">
-        <span>麥克風收音音量</span>
-        <span id="volumeText">0%</span>
-      </div>
-      <div class="volume-track">
-        <div class="volume-fill" id="volumeFill"></div>
-      </div>
-    </div>
-
-    <div class="meter-wrap">
-      <div class="meter-arc">
-        <div class="center-mark"></div>
-      </div>
-      <div class="needle" id="needle"></div>
-      <div class="pivot"></div>
-    </div>
-    <div class="scale-labels">
-      <span>♭ 偏低</span>
-      <span>準確</span>
-      <span>偏高 ♯</span>
-    </div>
-
-    <div class="readout">
-      <div class="note-display" id="noteDisplay">--</div>
-      <div class="meta-row">
-        <span id="freqDisplay">-- Hz</span>
-        <span id="centsDisplay">-- cents</span>
-      </div>
-      <div class="hint-text" id="hintText">點擊下方按鈕開啟麥克風</div>
-    </div>
-
-    <button class="btn-primary" id="toggleBtn">開啟麥克風調音</button>
-
-    <div class="strings-title">
-      <span>標準 6 弦參考音（點擊試聽）</span>
-      <span id="rawModeLabel"></span>
-    </div>
-    <div class="strings-grid" id="stringsGrid"></div>
-  </div>
-
-  <script>
-    const GUITAR_STRINGS = [
-      { num: 6, note: 'E2', freq: 82.41 },
-      { num: 5, note: 'A2', freq: 110.00 },
-      { num: 4, note: 'D3', freq: 146.83 },
-      { num: 3, note: 'G3', freq: 196.00 },
-      { num: 2, note: 'B3', freq: 246.94 },
-      { num: 1, note: 'E4', freq: 329.63 }
-    ];
-
-    const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
-
-    const toggleBtn = document.getElementById('toggleBtn');
-    const statusPill = document.getElementById('statusPill');
-    const statusText = document.getElementById('statusText');
-    const errorBox = document.getElementById('errorBox');
-    const volumeFill = document.getElementById('volumeFill');
-    const volumeText = document.getElementById('volumeText');
-    const needle = document.getElementById('needle');
-    const noteDisplay = document.getElementById('noteDisplay');
-    const freqDisplay = document.getElementById('freqDisplay');
-    const centsDisplay = document.getElementById('centsDisplay');
-    const hintText = document.getElementById('hintText');
-    const stringsGrid = document.getElementById('stringsGrid');
-    const rawModeLabel = document.getElementById('rawModeLabel');
-
-    let audioCtx = null;
-    let analyser = null;
-    let mediaStream = null;
-    let rafId = null;
-    let isListening = false;
-    let buffer = null;
-
-    let smoothedCents = 0;
-    let smoothedFreq = 0;
-    let activeNoteName = '--';
-
-    const stringButtons = {};
-    GUITAR_STRINGS.forEach((s) => {
-      const btn = document.createElement('button');
-      btn.className = 'string-btn';
-      btn.innerHTML = `
-        <span class="string-num">${s.num}弦</span>
-        <span class="string-note">${s.note.replace(/\d/, '')}</span>
-        <span class="string-hz">${Math.round(s.freq)}Hz</span>
-      `;
-      btn.addEventListener('click', () => playReferenceTone(s.freq, btn));
-      stringsGrid.appendChild(btn);
-      stringButtons[s.note] = btn;
-    });
-
-    function playReferenceTone(freq, btn) {
-      if (!audioCtx) {
-        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        audioCtx = new AudioContextClass();
-      }
-      if (audioCtx.state === 'suspended') {
-        audioCtx.resume();
-      }
-
-      document.querySelectorAll('.string-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      setTimeout(() => btn.classList.remove('active'), 1600);
-
-      const now = audioCtx.currentTime;
-      const osc1 = audioCtx.createOscillator();
-      const osc2 = audioCtx.createOscillator();
-      const filter = audioCtx.createBiquadFilter();
-      const gain = audioCtx.createGain();
-
-      osc1.type = 'triangle';
-      osc1.frequency.setValueAtTime(freq, now);
-      osc2.type = 'sawtooth';
-      osc2.frequency.setValueAtTime(freq, now);
-
-      filter.type = 'lowpass';
-      filter.frequency.setValueAtTime(freq * 6, now);
-      filter.frequency.exponentialRampToValueAtTime(freq * 1.5, now + 1.4);
-
-      gain.gain.setValueAtTime(0.001, now);
-      gain.gain.linearRampToValueAtTime(0.32, now + 0.015);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 1.8);
-
-      osc1.connect(filter);
-      osc2.connect(filter);
-      filter.connect(gain);
-      gain.connect(audioCtx.destination);
-
-      osc1.start(now);
-      osc2.start(now);
-      osc1.stop(now + 1.85);
-      osc2.stop(now + 1.85);
-    }
-
-    function showError(msg) {
-      errorBox.textContent = msg;
-      errorBox.style.display = 'block';
-    }
-
-    function clearError() {
-      errorBox.style.display = 'none';
-      errorBox.textContent = '';
-    }
-
-    async function getMicStream() {
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({
-          audio: {
-            echoCancellation: false,
-            noiseSuppression: false,
-            autoGainControl: false
-          }
-        });
-        rawModeLabel.textContent = '原始音訊模式';
-        return stream;
-      } catch (e) {
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        rawModeLabel.textContent = '標準音訊模式';
-        return stream;
-      }
-    }
-
-    async function startListening() {
-      clearError();
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        showError('目前的瀏覽器環境不支援麥克風存取，請改用 HTTPS 網址（如 GitHub Pages）搭配 Chrome 或 Safari 開啟。');
-        return;
-      }
-
-      try {
-        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        if (!audioCtx) {
-          audioCtx = new AudioContextClass();
-        }
-        if (audioCtx.state === 'suspended') {
-          await audioCtx.resume();
-        }
-
-        mediaStream = await getMicStream();
-        const source = audioCtx.createMediaStreamSource(mediaStream);
-
-        analyser = audioCtx.createAnalyser();
-        analyser.fftSize = 2048;
-        buffer = new Float32Array(analyser.fftSize);
-
-        source.connect(analyser);
-
-        isListening = true;
-        toggleBtn.textContent = '停止調音';
-        toggleBtn.classList.add('stop');
-        statusPill.classList.add('active');
-        statusText.textContent = '收音中';
-        hintText.textContent = '請撥動任一條琴弦...';
-        hintText.className = 'hint-text';
-
-        updatePitch();
-      } catch (err) {
-        showError('無法存取麥克風，請確認已在瀏覽器設定中允許麥克風權限。');
-      }
-    }
-
-    function stopListening() {
-      isListening = false;
-      if (rafId) cancelAnimationFrame(rafId);
-      if (mediaStream) {
-        mediaStream.getTracks().forEach(t => t.stop());
-        mediaStream = null;
-      }
-      toggleBtn.textContent = '開啟麥克風調音';
-      toggleBtn.classList.remove('stop');
-      statusPill.classList.remove('active');
-      statusText.textContent = '待機中';
-      rawModeLabel.textContent = '';
-      volumeFill.style.width = '0%';
-      volumeText.textContent = '0%';
-      resetDisplay();
-    }
-
-    function resetDisplay() {
-      noteDisplay.textContent = '--';
-      noteDisplay.className = 'note-display';
-      freqDisplay.textContent = '-- Hz';
-      centsDisplay.textContent = '-- cents';
-      hintText.textContent = isListening ? '請撥動琴弦...' : '點擊下方按鈕開啟麥克風';
-      hintText.className = 'hint-text';
-      needle.style.transform = 'translateX(-50%) rotate(0deg)';
-      needle.className = 'needle';
-      Object.values(stringButtons).forEach(b => b.classList.remove('matched'));
-    }
-
-    // 正規化自相關演算法（公平對待 1~6 弦，避免 1~4 弦被低頻吞掉）
-    function autoCorrelate(buf, sampleRate) {
-      const SIZE = buf.length;
-      let rms = 0;
-      for (let i = 0; i < SIZE; i++) {
-        rms += buf[i] * buf[i];
-      }
-      rms = Math.sqrt(rms / SIZE);
-
-      const volPct = Math.min(100, Math.round(rms * 1400));
-      volumeFill.style.width = `${volPct}%`;
-      volumeText.textContent = `${volPct}%`;
-
-      if (rms < 0.002) return -1;
-
-      const minLag = Math.floor(sampleRate / 460);
-      const maxLag = Math.floor(sampleRate / 65);
-      const searchEnd = Math.min(maxLag, Math.floor(SIZE / 2));
-
-      const corr = new Float32Array(searchEnd + 2);
-      for (let lag = minLag; lag <= searchEnd; lag++) {
-        let sum = 0;
-        let energy1 = 0;
-        let energy2 = 0;
-        const limit = SIZE - lag;
-        for (let i = 0; i < limit; i++) {
-          const a = buf[i];
-          const b = buf[i + lag];
-          sum += a * b;
-          energy1 += a * a;
-          energy2 += b * b;
-        }
-        const denom = Math.sqrt(energy1 * energy2);
-        corr[lag] = denom > 0 ? sum / denom : 0;
-      }
-
-      let bestLag = -1;
-      let globalMax = 0;
-      for (let lag = minLag; lag <= searchEnd; lag++) {
-        if (corr[lag] > globalMax) globalMax = corr[lag];
-      }
-
-      if (globalMax < 0.55) return -1;
-
-      const threshold = Math.max(0.55, globalMax * 0.85);
-      let inPeak = false;
-      let peakLag = -1;
-      let peakVal = -1;
-
-      for (let lag = minLag + 1; lag < searchEnd; lag++) {
-        const val = corr[lag];
-        if (val >= threshold) {
-          inPeak = true;
-          if (val > peakVal) {
-            peakVal = val;
-            peakLag = lag;
-          }
-        } else if (inPeak) {
-          bestLag = peakLag;
-          break;
-        }
-      }
-
-      if (bestLag === -1) bestLag = peakLag;
-      if (bestLag <= minLag || bestLag >= searchEnd) return -1;
-
-      const prev = corr[bestLag - 1];
-      const curr = corr[bestLag];
-      const next = corr[bestLag + 1];
-      const shift = (next - prev) / (2 * (2 * curr - next - prev) || 1);
-      const refinedLag = bestLag + (Number.isFinite(shift) ? shift : 0);
-
-      if (refinedLag <= 0) return -1;
-      return sampleRate / refinedLag;
-    }
-
-    function freqToNote(freq) {
-      const noteNum = 12 * (Math.log(freq / 440) / Math.log(2));
-      const midi = Math.round(noteNum) + 69;
-      const name = NOTE_NAMES[((midi % 12) + 12) % 12];
-      const octave = Math.floor(midi / 12) - 1;
-      const targetFreq = 440 * Math.pow(2, (midi - 69) / 12);
-      const cents = 1200 * Math.log2(freq / targetFreq);
-      return { fullName: `${name}${octave}`, name, cents, targetFreq };
-    }
-
-    function updatePitch() {
-      if (!isListening) return;
-
-      analyser.getFloatTimeDomainData(buffer);
-      const freq = autoCorrelate(buffer, audioCtx.sampleRate);
-
-      if (freq > 65 && freq < 460) {
-        const note = freqToNote(freq);
-
-        if (note.fullName !== activeNoteName) {
-          activeNoteName = note.fullName;
-          smoothedCents = note.cents;
-          smoothedFreq = freq;
-        } else {
-          smoothedCents = smoothedCents * 0.58 + note.cents * 0.42;
-          smoothedFreq = smoothedFreq * 0.65 + freq * 0.35;
-        }
-
-        const clampedCents = Math.max(-50, Math.min(50, smoothedCents));
-        const angle = (clampedCents / 50) * 58;
-
-        noteDisplay.textContent = note.fullName;
-        freqDisplay.textContent = `${smoothedFreq.toFixed(1)} Hz`;
-        centsDisplay.textContent = `${smoothedCents >= 0 ? '+' : ''}${Math.round(smoothedCents)} cents`;
-        needle.style.transform = `translateX(-50%) rotate(${angle}deg)`;
-
-        Object.entries(stringButtons).forEach(([sNote, btn]) => {
-          btn.classList.toggle('matched', sNote === note.fullName);
-        });
-
-        const absCents = Math.abs(smoothedCents);
-        if (absCents <= 4) {
-          needle.className = 'needle good';
-          noteDisplay.className = 'note-display good';
-          hintText.textContent = '音準非常準確！';
-          hintText.className = 'hint-text good';
-        } else if (absCents <= 12) {
-          needle.className = 'needle close';
-          noteDisplay.className = 'note-display';
-          hintText.textContent = smoothedCents < 0 ? '非常接近，稍微轉緊一點 ↑' : '非常接近，稍微放鬆一點 ↓';
-          hintText.className = 'hint-text warn';
-        } else {
-          needle.className = 'needle far';
-          noteDisplay.className = 'note-display';
-          hintText.textContent = smoothedCents < 0 ? '音太低，請轉緊琴弦 ↑' : '音太高，請放鬆琴弦 ↓';
-          hintText.className = 'hint-text bad';
-        }
-      } else {
-        // 沒有收到有效音時，零延遲立刻清除顯示
-        if (activeNoteName !== '--') {
-          activeNoteName = '--';
-          resetDisplay();
-        }
-      }
-
-      rafId = requestAnimationFrame(updatePitch);
-    }
-
-    toggleBtn.addEventListener('click', () => {
-      if (isListening) stopListening();
-      else startListening();
-    });
-  </script>
-</body>
-</html>
+      margin-bottom: 2
